@@ -1,48 +1,61 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import api from "../api";
+import { Link } from "react-router-dom";
+import api, { errorMessage } from "../api";
 
+/**
+ * Page de connexion. Affiche le message renvoyé par l'API en cas d'échec.
+ * La redirection vers /tasks est faite par App une fois `onLogin` appelé.
+ * @param {{ onLogin: (token: string) => void }} props
+ */
 const Login = ({ onLogin }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate();
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const res = await api.post("/auth/login", { username, password });
-      localStorage.setItem("token", res.data.token);
-      if (onLogin) onLogin();
-      navigate("/tasks");
+      onLogin(res.data.token);
     } catch (err) {
-      console.error("Login failed", err);
+      setError(errorMessage(err, "Serveur injoignable, réessayez plus tard."));
     }
   };
 
   return (
     <div className="container">
-      <h1>Login</h1>
+      <h1>Connexion</h1>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label>Username</label>
+          <label htmlFor="username">Nom d'utilisateur</label>
           <input
+            id="username"
             type="text"
+            autoComplete="username"
+            required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
           />
         </div>
         <div className="form-group">
-          <label>Password</label>
+          <label htmlFor="password">Mot de passe</label>
           <input
+            id="password"
             type="password"
+            autoComplete="current-password"
+            required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
+        {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn">
-          Login
+          Se connecter
         </button>
       </form>
+      <p className="switch-link">
+        Pas encore de compte ? <Link to="/register">Créer un compte</Link>
+      </p>
     </div>
   );
 };
