@@ -1,0 +1,9 @@
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+
+    # Routes React (/login, /tasks...) : renvoyer index.html, le routeur côté navigateur prend le relais.
+    location / {
+        try_files $uri /index.html;
+    }
+}
