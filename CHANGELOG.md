@@ -15,7 +15,6 @@ Les identifiants E27-x / E28-x renvoient au document de rendu de la session 2.
 - **E27-5** Impossible de modifier une tâche depuis l'interface alors que la route `PUT` existait. Ajout d'une case à cocher « terminée ». (`Tasks.js`, `App.css`)
 - **E27-6** Jeton invalide ou expiré : l'API répondait `418 I'm a teapot` et la page restait vide (promesse rejetée non gérée). L'API répond `401`, et le frontend renvoie vers `/login`. (`middleware/auth.js`, `Tasks.js`)
 - **E27-7** Mise en page : deux `<header>` imbriqués, `width: 100vw` qui créait une barre de défilement horizontale, en-tête qui recouvrait le contenu, pas de lien vers l'inscription, interface mélangeant anglais et français, année du pied de page figée. (`App.js`, `Header.js`, `App.css`, `Footer.js`, `index.html`)
-- **E27-8** Si `JWT_SECRET` est absent, l'inscription enregistrait le compte puis répondait 500 : l'utilisateur voyait une erreur alors que son compte existait. Le serveur vérifie maintenant le secret au démarrage, et la signature du jeton est synchrone dans le `try/catch` au lieu d'un `throw` dans une callback. (`server.js`, `routes/auth.js`)
 
 ### Sécurité (E28 – failles)
 
@@ -37,14 +36,13 @@ Les identifiants E27-x / E28-x renvoient au document de rendu de la session 2.
 
 - Commentaires JSDoc sur les routes de l'API, le middleware d'authentification et les composants React.
 - Génération de la documentation HTML : `cd backend && npm run docs` (sortie dans `backend/docs/`).
-- **E27-9** ESLint (backend : ESLint 9 et `@eslint/js` ; frontend : configuration `react-app`) et Prettier (`.prettierrc` commun). Scripts `npm run lint` et `npm run format` dans les deux projets. Les 2 erreurs signalées dans le backend (variables inutilisées) sont corrigées et tout le code est reformaté.
+- **E27-8** ESLint (backend : ESLint 9 et `@eslint/js` ; frontend : configuration `react-app`) et Prettier (`.prettierrc` commun). Scripts `npm run lint` et `npm run format` dans les deux projets. Les 2 erreurs signalées dans le backend (variables inutilisées) sont corrigées et tout le code est reformaté.
 - Script `docs/evidence/api-scenarios.sh` qui rejoue les scénarios d'API utilisés pour E27 et E28.
 - Ce fichier `CHANGELOG.md`.
 
 ### Risques connus, non corrigés
 
 - Le jeton est stocké dans `localStorage`, lisible par un script en cas de faille XSS. Passage à un cookie `HttpOnly; Secure; SameSite=Strict` recommandé (nécessite `cookie-parser`, CORS avec `credentials` et une protection CSRF).
-- Pas de limitation du nombre de tentatives de connexion (`express-rate-limit` recommandé).
 - `react-scripts` (Create React App) n'est plus maintenu : 33 vulnérabilités restantes dans les outils de build. Migration vers Vite recommandée.
 
 ## [1.0.0] - 2025-10-24
