@@ -4,23 +4,30 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
-// Connexion à la base de données
+// Refuse de démarrer avec un secret absent ou devinable : sans lui, n'importe qui pourrait forger un JWT.
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET manquant ou trop court (32 caractères minimum). Voir .env.example.');
+  process.exit(1);
+}
+
 connectDB();
 
 const app = express();
+app.disable('x-powered-by');
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+// Seules les origines listées dans CORS_ORIGIN (séparées par des virgules) peuvent appeler l'API depuis un navigateur.
+app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:3000').split(',') }));
+app.use(express.json({ limit: '10kb' }));
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/tasks', require('./routes/tasks'));
 
-// Ce handler ne catch que les erreurs synchrones. Les erreurs dans les promesses ne sont pas gérées.
+// Erreurs remontées par Express (ex. JSON mal formé) : réponse JSON, sans pile d'appels côté client.
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).send('Something broke!');
+  const status = err.status && err.status < 500 ? err.status : 500;
+  res.status(status).json({ msg: status === 500 ? 'Erreur serveur' : 'Requête invalide' });
 });
 
 const PORT = process.env.PORT || 5000;
