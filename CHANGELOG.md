@@ -19,11 +19,12 @@ Les identifiants E27-x / E28-x renvoient au document de rendu de la session 2.
 
 ### Sécurité (E28 – failles)
 
+- **E28-1** XSS : testé avec `<script>alert('test')</script>` comme titre de tâche, non exploitable (React échappe l'affichage). Titre et description désormais limités en type et en longueur côté API. (`routes/tasks.js`)
 - **E28-2** IDOR : n'importe quel utilisateur connecté pouvait modifier ou supprimer la tâche d'un autre en connaissant son identifiant. Les routes `PUT` et `DELETE` filtrent maintenant sur `{ _id, user: req.user.id }` et répondent 404 sinon. (`routes/tasks.js`)
-- **E28-3** Validation des entrées : mots de passe d'un caractère et noms faits d'espaces acceptés, objets MongoDB (`{"$ne": null}`) acceptés comme identifiants (injection NoSQL → erreur 500). Contrôle du type et du format de chaque champ, liste blanche des champs modifiables, corps JSON limité à 10 ko. (`routes/auth.js`, `routes/tasks.js`, `server.js`)
-- **E28-4** Secrets : `JWT_SECRET` de 12 caractères, `.env` non protégé. Le serveur refuse de démarrer avec un secret de moins de 32 caractères, `.env` est exclu de Git, `.env.example` documente les variables. (`server.js`, `.gitignore`, `.env.example`)
+- **E28-3** Secrets : `JWT_SECRET` de 12 caractères, `.env` non protégé. Le serveur refuse de démarrer avec un secret de moins de 32 caractères, `.env` est exclu de Git, `.env.example` documente les variables. (`server.js`, `.gitignore`, `.env.example`)
+- **E28-4** Dépendances : backend 8 vulnérabilités (dont 2 critiques) → 0 ; frontend 67 (dont 3 critiques) → 33, toutes dans la chaîne de build `react-scripts`. (`package.json`, `package-lock.json`)
 - **E28-5** CORS ouvert à toutes les origines (`*`). Seules les origines listées dans `CORS_ORIGIN` sont acceptées. En-tête `X-Powered-By` supprimé. (`server.js`)
-- **E28-6** Dépendances : backend 8 vulnérabilités (dont 2 critiques) → 0 ; frontend 67 (dont 3 critiques) → 33, toutes dans la chaîne de build `react-scripts`. (`package.json`, `package-lock.json`)
+- **E28-6** Validation des entrées : mots de passe d'un caractère et noms faits d'espaces acceptés, objets MongoDB (`{"$ne": null}`) acceptés comme identifiants (injection NoSQL → erreur 500). Contrôle du type et du format de chaque champ, liste blanche des champs modifiables, corps JSON limité à 10 ko. (`routes/auth.js`, `routes/tasks.js`, `server.js`)
 
 ### Modifié
 
@@ -36,6 +37,8 @@ Les identifiants E27-x / E28-x renvoient au document de rendu de la session 2.
 
 - Commentaires JSDoc sur les routes de l'API, le middleware d'authentification et les composants React.
 - Génération de la documentation HTML : `cd backend && npm run docs` (sortie dans `backend/docs/`).
+- **E27-9** ESLint (backend : ESLint 9 et `@eslint/js` ; frontend : configuration `react-app`) et Prettier (`.prettierrc` commun). Scripts `npm run lint` et `npm run format` dans les deux projets. Les 2 erreurs signalées dans le backend (variables inutilisées) sont corrigées et tout le code est reformaté.
+- Script `docs/evidence/api-scenarios.sh` qui rejoue les scénarios d'API utilisés pour E27 et E28.
 - Ce fichier `CHANGELOG.md`.
 
 ### Risques connus, non corrigés
