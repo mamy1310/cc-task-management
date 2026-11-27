@@ -4,6 +4,30 @@ Toutes les modifications notables de ce projet sont consignées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
 Les identifiants E27-x / E28-x renvoient au document de rendu de la session 2.
 
+## [1.2.0] - 2026-11-27
+
+### Ajouté (E24 – conteneurisation et CI/CD)
+
+- `Dockerfile` du backend (`node:22-alpine`, dépendances de production seulement, utilisateur non-root `node`) et du frontend (build multi-étapes, servi par `nginx:alpine` sur `${PORT}`, routes React renvoyées vers `index.html`). (`backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf.template`, `.dockerignore`)
+- `docker-compose.yml` : MongoDB 7 (volume nommé), backend et frontend. `JWT_SECRET` lu depuis le `.env` de la racine (modèle : `.env.example`).
+- Tests d'API avec `node:test` et `fetch`, sans nouvelle dépendance : santé, inscription puis connexion, titre vide refusé (400), IDOR (404). Lancement : `cd backend && npm test`. `server.js` exporte `app` et n'écoute que s'il est lancé directement. (`backend/test/api.test.js`, `server.js`)
+- Pipeline GitHub Actions `CI/CD` sur `main` et `develop` : lint, `npm audit --audit-level=critical`, tests sur un service MongoDB, build du frontend ; sur push, images publiées sur `ghcr.io` (tag `preprod` ou `prod`, plus le SHA du commit), puis appel des deploy hooks Render. (`.github/workflows/ci-cd.yml`)
+
+### Ajouté (E25 – journalisation)
+
+- Logger winston : JSON horodaté ; console seule en production (`NODE_ENV=production`, fixé dans l'image Docker), console + `logs/error.log` + `logs/combined.log` en local. Tous les `console.log` / `console.error` du backend sont remplacés, `logs/` est exclu de Git. (`backend/logger.js`, `config/db.js`, `.gitignore`)
+- Une ligne par requête : méthode, chemin, statut, durée en ms. Ni le corps ni les en-têtes. (`server.js`)
+- Audit : inscription, connexion réussie ou échouée (nom d'utilisateur, IP), accès refusé (401), tentative sur une tâche introuvable ou appartenant à un autre utilisateur (404 sur `PUT` / `DELETE`). Aucun mot de passe ni jeton n'est journalisé. `trust proxy` activé pour obtenir l'IP réelle du client derrière le proxy de Render. (`server.js`, `routes/auth.js`, `routes/tasks.js`, `middleware/auth.js`)
+
+### Ajouté (E26 – supervision)
+
+- Route `GET /api/health`, sans authentification : 200 `{"status":"ok","db":"up"}` si MongoDB est connecté, 503 `{"status":"error","db":"down"}` sinon. (`server.js`)
+
+### Modifié
+
+- `frontend/package-lock.json` complété (paquet `yaml` manquant pour npm 10) : `npm ci` échouait avec Node 22.
+- Version du backend : 1.2.0.
+
 ## [1.1.0] - 2026-11-27
 
 ### Corrigé (E27 – bugs)

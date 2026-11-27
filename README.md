@@ -98,4 +98,44 @@ Ces points concernent l'infrastructure et l'automatisation.
 
 ---
 
+## 3. Déploiement
+
+### a. Docker Compose (local)
+
+```bash
+cp .env.example .env   # puis renseigner JWT_SECRET (openssl rand -hex 32)
+docker compose up --build
+# Frontend : http://localhost:3000 — API : http://localhost:5000/api (santé : /api/health)
+```
+
+### b. Branches et pipeline
+
+Le workflow GitHub Actions `CI/CD` (`.github/workflows/ci-cd.yml`) tourne à chaque push et pull request sur `develop` et `main` : lint, `npm audit`, tests du backend (`cd backend && npm test`, MongoDB requis), build du frontend.
+Sur push, il publie les images `ghcr.io/mamy1310/cc-task-management-backend` et `ghcr.io/mamy1310/cc-task-management-frontend`, puis déclenche le déploiement sur Render :
+
+| Branche   | Tag d'image          | Environnement GitHub |
+| --------- | -------------------- | -------------------- |
+| `develop` | `preprod` + SHA      | `preprod`            |
+| `main`    | `prod` + SHA         | `production`         |
+
+### c. Variables d'environnement
+
+| Service           | Variable            | Rôle                                                           |
+| ----------------- | ------------------- | -------------------------------------------------------------- |
+| backend           | `MONGO_URI`         | Connexion MongoDB                                              |
+| backend           | `JWT_SECRET`        | Secret des jetons, 32 caractères minimum, un par environnement |
+| backend           | `CORS_ORIGIN`       | URL(s) du frontend autorisée(s), séparées par des virgules     |
+| backend           | `PORT`              | Port d'écoute (défaut 5000)                                    |
+| backend           | `NODE_ENV`          | `production` (fixé dans l'image) : logs sur la sortie standard |
+| frontend (build)  | `REACT_APP_API_URL` | URL de l'API, figée au build                                   |
+| frontend          | `PORT`              | Port d'écoute de nginx (défaut 80)                             |
+
+### d. Configuration GitHub attendue par la CI
+
+- Variables : `API_URL_PREPROD`, `API_URL_PROD` (URL de l'API passée au build du frontend).
+- Secrets : `RENDER_HOOK_API_PREPROD`, `RENDER_HOOK_WEB_PREPROD`, `RENDER_HOOK_API_PROD`, `RENDER_HOOK_WEB_PROD` (deploy hooks Render). Tant qu'ils manquent, le déploiement est ignoré avec un avertissement.
+- Environnements : `preprod` et `production` (validation manuelle à activer sur `production`).
+
+---
+
 Bon courage !
