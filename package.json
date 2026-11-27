@@ -1,0 +1,5 @@
+{
+  "scripts": {
+    "start:all": "npm --prefix backend start & npm --prefix frontend start"
+  }
+}
