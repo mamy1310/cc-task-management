@@ -24,7 +24,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/tasks', require('./routes/tasks'));
 
 // Erreurs remontées par Express (ex. JSON mal formé) : réponse JSON, sans pile d'appels côté client.
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error(err.stack);
   const status = err.status && err.status < 500 ? err.status : 500;
   res.status(status).json({ msg: status === 500 ? 'Erreur serveur' : 'Requête invalide' });

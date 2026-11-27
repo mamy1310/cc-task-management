@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "docs": "jsdoc server.js middleware routes models config -d docs"
+    "docs": "jsdoc server.js middleware routes models config -d docs",
+    "lint": "eslint .",
+    "format": "prettier --write --ignore-path ../.prettierignore ."
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -16,6 +18,11 @@
     "mongoose": "^7.0.3"
   },
   "devDependencies": {
-    "jsdoc": "^4.0.5"
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.14.0",
+    "jsdoc": "^4.0.5",
+    "prettier": "^3.10.1"
   }
 }

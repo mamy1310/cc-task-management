@@ -1,0 +1,6 @@
+node_modules/
+build/
+backend/docs/
+docs/
+package-lock.json
+*.md
