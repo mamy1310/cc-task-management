@@ -66,4 +66,9 @@ app.use((err, req, res, _next) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => logger.info(`Server running on port ${PORT}`));
+// Écoute seulement si le fichier est lancé directement (node server.js) : les tests importent `app`.
+if (require.main === module) {
+  app.listen(PORT, () => logger.info(`Server running on port ${PORT}`));
+}
+
+module.exports = app;
