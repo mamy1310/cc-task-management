@@ -37,7 +37,6 @@ Les identifiants E27-x / E28-x renvoient au document de rendu de la session 2.
 - Commentaires JSDoc sur les routes de l'API, le middleware d'authentification et les composants React.
 - Génération de la documentation HTML : `cd backend && npm run docs` (sortie dans `backend/docs/`).
 - **E27-8** ESLint (backend : ESLint 9 et `@eslint/js` ; frontend : configuration `react-app`) et Prettier (`.prettierrc` commun). Scripts `npm run lint` et `npm run format` dans les deux projets. Les 2 erreurs signalées dans le backend (variables inutilisées) sont corrigées et tout le code est reformaté.
-- Script `docs/evidence/api-scenarios.sh` qui rejoue les scénarios d'API utilisés pour E27 et E28.
 - Ce fichier `CHANGELOG.md`.
 
 ### Risques connus, non corrigés
