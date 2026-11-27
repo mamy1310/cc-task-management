@@ -2,6 +2,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const connectDB = require('./config/db');
 
 // Refuse de démarrer avec un secret absent ou devinable : sans lui, n'importe qui pourrait forger un JWT.
@@ -18,6 +19,21 @@ app.disable('x-powered-by');
 // Seules les origines listées dans CORS_ORIGIN (séparées par des virgules) peuvent appeler l'API depuis un navigateur.
 app.use(cors({ origin: (process.env.CORS_ORIGIN || 'http://localhost:3000').split(',') }));
 app.use(express.json({ limit: '10kb' }));
+
+/**
+ * État de santé de l'API, sans authentification : utilisé par la supervision (Uptime Kuma, Render).
+ *
+ * @name GET /api/health
+ * @function
+ * @returns {object} 200 `{ status: "ok", db: "up" }` si MongoDB est connecté ;
+ * 503 `{ status: "error", db: "down" }` sinon.
+ */
+app.get('/api/health', (req, res) => {
+  if (mongoose.connection.readyState === 1) {
+    return res.json({ status: 'ok', db: 'up' });
+  }
+  res.status(503).json({ status: 'error', db: 'down' });
+});
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
