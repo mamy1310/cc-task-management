@@ -8,6 +8,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const logger = require('../logger');
 
 /** Lettres sans accent, chiffres, `_`, `.` et `-`, de 3 à 30 caractères. */
 const USERNAME_PATTERN = /^[\w.-]{3,30}$/;
@@ -52,10 +53,11 @@ router.post('/register', async (req, res) => {
 
     const user = new User({ username, password: await bcrypt.hash(password, 10) });
     await user.save();
+    logger.info('audit: register', { username, ip: req.ip });
 
     res.json({ token: signToken(user.id) });
   } catch (err) {
-    console.error(err.message);
+    logger.error(err.message);
     res.status(500).json({ msg: 'Erreur serveur' });
   }
 });
@@ -81,12 +83,14 @@ router.post('/login', async (req, res) => {
   try {
     const user = await User.findOne({ username });
     if (!user || !(await bcrypt.compare(password, user.password))) {
+      logger.warn('audit: login failed', { username, ip: req.ip });
       return res.status(400).json({ msg: "Nom d'utilisateur ou mot de passe incorrect" });
     }
+    logger.info('audit: login success', { username, ip: req.ip });
 
     res.json({ token: signToken(user.id) });
   } catch (err) {
-    console.error(err.message);
+    logger.error(err.message);
     res.status(500).json({ msg: 'Erreur serveur' });
   }
 });

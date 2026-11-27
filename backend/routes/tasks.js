@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const Task = require('../models/Task');
+const logger = require('../logger');
 
 const TITLE_MAX = 200;
 const DESCRIPTION_MAX = 1000;
@@ -51,6 +52,23 @@ const parseTaskFields = (body, titleRequired) => {
 };
 
 /**
+ * Répond 404 et journalise la tentative (audit) : la tâche n'existe pas
+ * ou appartient à un autre utilisateur.
+ * @param {object} req Requête Express (`req.params.id`, `req.user.id`).
+ * @param {object} res Réponse Express.
+ * @returns {void}
+ */
+const notFound = (req, res) => {
+  logger.warn('audit: task not found', {
+    method: req.method,
+    taskId: req.params.id,
+    userId: req.user.id,
+    ip: req.ip,
+  });
+  res.status(404).json({ msg: 'Tâche introuvable' });
+};
+
+/**
  * Liste les tâches de l'utilisateur connecté, les plus récentes d'abord.
  *
  * @name GET /api/tasks
@@ -64,7 +82,7 @@ router.get('/', auth, async (req, res) => {
     const tasks = await Task.find({ user: req.user.id }).sort({ createdAt: -1 });
     res.json(tasks);
   } catch (err) {
-    console.error(err.message);
+    logger.error(err.message);
     res.status(500).json({ msg: 'Erreur serveur' });
   }
 });
@@ -88,7 +106,7 @@ router.post('/', auth, async (req, res) => {
     const task = await Task.create({ ...fields, user: req.user.id });
     res.json(task);
   } catch (err) {
-    console.error(err.message);
+    logger.error(err.message);
     res.status(500).json({ msg: 'Erreur serveur' });
   }
 });
@@ -109,7 +127,7 @@ router.post('/', auth, async (req, res) => {
  */
 router.put('/:id', auth, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(404).json({ msg: 'Tâche introuvable' });
+    return notFound(req, res);
   }
   const { fields, error } = parseTaskFields(req.body, false);
   if (error) return res.status(400).json({ msg: error });
@@ -120,10 +138,10 @@ router.put('/:id', auth, async (req, res) => {
       { $set: fields },
       { new: true, runValidators: true },
     );
-    if (!task) return res.status(404).json({ msg: 'Tâche introuvable' });
+    if (!task) return notFound(req, res);
     res.json(task);
   } catch (err) {
-    console.error(err.message);
+    logger.error(err.message);
     res.status(500).json({ msg: 'Erreur serveur' });
   }
 });
@@ -139,15 +157,15 @@ router.put('/:id', auth, async (req, res) => {
  */
 router.delete('/:id', auth, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(404).json({ msg: 'Tâche introuvable' });
+    return notFound(req, res);
   }
 
   try {
     const task = await Task.findOneAndDelete({ _id: req.params.id, user: req.user.id });
-    if (!task) return res.status(404).json({ msg: 'Tâche introuvable' });
+    if (!task) return notFound(req, res);
     res.json({ msg: 'Tâche supprimée' });
   } catch (err) {
-    console.error(err.message);
+    logger.error(err.message);
     res.status(500).json({ msg: 'Erreur serveur' });
   }
 });

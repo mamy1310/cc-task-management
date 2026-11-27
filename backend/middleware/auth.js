@@ -1,4 +1,16 @@
 const jwt = require('jsonwebtoken');
+const logger = require('../logger');
+
+/** Répond 401 et journalise le refus (audit), sans jamais écrire le jeton. */
+const deny = (req, res, msg) => {
+  logger.warn('audit: access denied', {
+    method: req.method,
+    path: req.originalUrl,
+    ip: req.ip,
+    reason: msg,
+  });
+  res.status(401).json({ msg });
+};
 
 /**
  * Middleware d'authentification Express.
@@ -16,7 +28,7 @@ module.exports = function (req, res, next) {
   const token = req.header('x-auth-token');
 
   if (!token) {
-    return res.status(401).json({ msg: 'Authentification requise' });
+    return deny(req, res, 'Authentification requise');
   }
 
   try {
@@ -24,6 +36,6 @@ module.exports = function (req, res, next) {
     req.user = decoded.user;
     next();
   } catch {
-    res.status(401).json({ msg: 'Session expirée ou jeton invalide' });
+    deny(req, res, 'Session expirée ou jeton invalide');
   }
 };
