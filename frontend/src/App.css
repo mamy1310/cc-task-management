@@ -169,5 +169,5 @@ main {
   min-width: 0;
   display: flex;
   justify-content: center; /* centre horizontalement */
-  align-items: center;     /* centre verticalement */
+  align-items: center; /* centre verticalement */
 }

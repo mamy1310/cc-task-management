@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import api, { errorMessage } from "../api";
+import React, { useState } from 'react';
+import api, { errorMessage } from '../api';
 
 /**
  * Formulaire d'ajout de tâche.
@@ -12,20 +12,20 @@ import api, { errorMessage } from "../api";
  * @param {{ addTask: (task: object) => void }} props
  */
 const TaskForm = ({ addTask }) => {
-  const [title, setTitle] = useState("");
-  const [error, setError] = useState("");
+  const [title, setTitle] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim()) {
-      setError("Le titre est obligatoire.");
+      setError('Le titre est obligatoire.');
       return;
     }
     try {
-      const res = await api.post("/tasks", { title });
+      const res = await api.post('/tasks', { title });
       addTask(res.data);
-      setTitle("");
-      setError("");
+      setTitle('');
+      setError('');
     } catch (err) {
       setError(errorMessage(err, "Impossible d'ajouter la tâche."));
     }
@@ -42,8 +42,12 @@ const TaskForm = ({ addTask }) => {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
-      {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" className="btn" style={{ marginTop: "10px" }}>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn" style={{ marginTop: '10px' }}>
         Ajouter Tâche
       </button>
     </form>

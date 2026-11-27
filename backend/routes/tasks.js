@@ -34,7 +34,9 @@ const parseTaskFields = (body, titleRequired) => {
   }
   if (body.description !== undefined) {
     if (typeof body.description !== 'string' || body.description.length > DESCRIPTION_MAX) {
-      return { error: `La description doit être un texte de ${DESCRIPTION_MAX} caractères maximum` };
+      return {
+        error: `La description doit être un texte de ${DESCRIPTION_MAX} caractères maximum`,
+      };
     }
     fields.description = body.description.trim();
   }
@@ -116,7 +118,7 @@ router.put('/:id', auth, async (req, res) => {
     const task = await Task.findOneAndUpdate(
       { _id: req.params.id, user: req.user.id },
       { $set: fields },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     );
     if (!task) return res.status(404).json({ msg: 'Tâche introuvable' });
     res.json(task);

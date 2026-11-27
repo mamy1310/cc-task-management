@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
-import api, { errorMessage } from "../api";
-import TaskForm from "../components/TaskForm";
+import React, { useState, useEffect } from 'react';
+import api, { errorMessage } from '../api';
+import TaskForm from '../components/TaskForm';
 
 /**
  * Page « Mes Tâches » : liste, ajoute, coche/décoche et supprime les tâches
@@ -13,16 +13,16 @@ import TaskForm from "../components/TaskForm";
  */
 const Tasks = ({ onLogout }) => {
   const [tasks, setTasks] = useState([]);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   useEffect(() => {
     api
-      .get("/tasks")
+      .get('/tasks')
       .then((res) => setTasks(res.data))
       .catch((err) =>
         err.response?.status === 401
           ? onLogout()
-          : setError(errorMessage(err, "Impossible de charger les tâches."))
+          : setError(errorMessage(err, 'Impossible de charger les tâches.')),
       );
   }, [onLogout]);
 
@@ -36,7 +36,7 @@ const Tasks = ({ onLogout }) => {
       const res = await api.put(`/tasks/${task._id}`, { isCompleted: !task.isCompleted });
       setTasks((prev) => prev.map((t) => (t._id === task._id ? res.data : t)));
     } catch (err) {
-      handleError(err, "Impossible de modifier la tâche.");
+      handleError(err, 'Impossible de modifier la tâche.');
     }
   };
 
@@ -45,7 +45,7 @@ const Tasks = ({ onLogout }) => {
       await api.delete(`/tasks/${id}`);
       setTasks((prev) => prev.filter((task) => task._id !== id));
     } catch (err) {
-      handleError(err, "Impossible de supprimer la tâche.");
+      handleError(err, 'Impossible de supprimer la tâche.');
     }
   };
 
@@ -53,20 +53,17 @@ const Tasks = ({ onLogout }) => {
     <div className="container">
       <h1>Mes Tâches</h1>
       <TaskForm addTask={addTask} />
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {tasks.length === 0 && <p className="empty">Aucune tâche pour le moment.</p>}
       <ul className="task-list">
         {tasks.map((task) => (
-          <li
-            key={task._id}
-            className={`task-item ${task.isCompleted ? "completed" : ""}`}
-          >
+          <li key={task._id} className={`task-item ${task.isCompleted ? 'completed' : ''}`}>
             <label>
-              <input
-                type="checkbox"
-                checked={task.isCompleted}
-                onChange={() => toggleTask(task)}
-              />
+              <input type="checkbox" checked={task.isCompleted} onChange={() => toggleTask(task)} />
               <span>{task.title}</span>
             </label>
             <button onClick={() => deleteTask(task._id)}>Supprimer</button>

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import api, { errorMessage } from "../api";
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import api, { errorMessage } from '../api';
 
 /**
  * Page de connexion. Affiche le message renvoyé par l'API en cas d'échec.
@@ -8,17 +8,17 @@ import api, { errorMessage } from "../api";
  * @param {{ onLogin: (token: string) => void }} props
  */
 const Login = ({ onLogin }) => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await api.post("/auth/login", { username, password });
+      const res = await api.post('/auth/login', { username, password });
       onLogin(res.data.token);
     } catch (err) {
-      setError(errorMessage(err, "Serveur injoignable, réessayez plus tard."));
+      setError(errorMessage(err, 'Serveur injoignable, réessayez plus tard.'));
     }
   };
 
@@ -48,7 +48,11 @@ const Login = ({ onLogin }) => {
             onChange={(e) => setPassword(e.target.value)}
           />
         </div>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" className="btn">
           Se connecter
         </button>
